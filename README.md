@@ -13,11 +13,12 @@ a star-rating review, at most 180 characters and 25 words.
 
 > Being human: feel a blush start, panic everyone sees it, and the panic paints you redder: 1 star, built-in mood ring.
 
-The joke is the loop: the panic that everyone can see the blush is
+The joke is the loop: panicking that everyone can see the blush is
 exactly what deepens it, and the deeper blush feeds the panic. The
-verdict reframes the whole mechanism as a product feature — a mood
-ring fitted as standard, broadcasting a private feeling to the room
-whether the owner wants it shown or not. One star.
+closing verdict then reframes that mechanism as a shipped feature --
+a mood ring fitted as standard, broadcasting a private feeling to
+the room whether its owner wants it shown or not. Hence one star:
+the feature works perfectly, and that is the complaint.
 
 ## How it runs
 
@@ -25,12 +26,14 @@ whether the owner wants it shown or not. One star.
 python3 main.py
 ```
 
-The script validates the fixed review against the brief — character
-cap, word cap, single line, plain ASCII, star verdict present — then
-writes it byte for byte, with no trailing newline, to
-`/output/entry.txt`, and reads the file back to confirm the stored
-bytes match. For a local trial, set `ENTRY_OUTPUT_PATH` to a scratch
-path and it writes there instead.
+The script first validates the fixed review against the brief:
+character cap, word cap, a single line with no double spaces or
+stray edge whitespace, plain ASCII, and the star verdict sitting
+after the setup rather than up front. It then writes the review
+byte for byte, with no trailing newline, to `/output/entry.txt`,
+and reads the file back to confirm the stored bytes match exactly.
+For a local trial, set `ENTRY_OUTPUT_PATH` to a scratch path and
+it writes there instead, leaving the kit location untouched.
 
 ## Licence
 

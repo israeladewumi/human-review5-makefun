@@ -1,9 +1,11 @@
 """Write the one-line review of being human for the judging kit.
 
-The review is a fixed string. The script validates it against the
-brief (character cap, word cap, single line, plain ASCII, star
-rating present), writes it to the kit's output location, and reads
-the file back to confirm the stored bytes match exactly.
+The review itself is a fixed string, not generated text. Before
+writing anything, the script checks it against every limit in the
+brief -- character cap, word cap, one physical line, plain ASCII,
+and a star-rating verdict in the expected place. It then writes
+the exact bytes to the kit's output location and reads the file
+back, so a truncated or altered write cannot pass silently.
 """
 
 import os
@@ -21,7 +23,11 @@ RATING = ": 1 star,"
 
 
 def output_path():
-    """Kit location, with an environment override for local trials."""
+    """Kit output location, overridable for a scratch local trial.
+
+    The override exists so the script can be exercised end to end
+    without touching ``/output``; judging runs leave it unset.
+    """
     override = os.environ.get("ENTRY_OUTPUT_PATH")
     if override:
         return Path(override)
@@ -31,15 +37,26 @@ def output_path():
 def validate(text):
     """Assert every limit in the brief; raise AssertionError if broken."""
     assert len(text) <= MAX_CHARACTERS, (
-        "review is %d characters, cap is %d" % (len(text), MAX_CHARACTERS)
+        "review runs to %d characters, over the %d-character cap"
+        % (len(text), MAX_CHARACTERS)
     )
     words = text.split()
     assert len(words) <= MAX_WORDS, (
-        "review is %d words, cap is %d" % (len(words), MAX_WORDS)
+        "review runs to %d words, over the %d-word cap"
+        % (len(words), MAX_WORDS)
     )
-    assert "\n" not in text and "\r" not in text, "review is not one line"
+    assert "\n" not in text and "\r" not in text, (
+        "review contains a line break; the brief asks for one line"
+    )
     text.encode("ascii")  # raises UnicodeEncodeError on non-ASCII
+    assert "  " not in text, "review contains a double space"
+    assert text == text.strip(), "review has leading/trailing whitespace"
     assert RATING in text, "star-rating verdict missing from review"
+    # The verdict should land late, after the setup, not up front:
+    # its position is what makes the closing tag read as a verdict.
+    assert text.index(RATING) > len(text) // 2, (
+        "star verdict appears too early; it should follow the setup"
+    )
     return len(words)
 
 
